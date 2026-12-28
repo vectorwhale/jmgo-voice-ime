@@ -1,0 +1,25 @@
+# Build outputs & caches
+.gradle/
+.kotlin/
+build/
+app/build/
+third_party/tinyasr/target/
+
+# Local environment config
+local.properties
+
+# OS & IDE files
+.DS_Store
+*.iml
+.idea/
+*.log
+
+# Keystores (never commit release keys)
+*.jks
+*.keystore
+
+# Agent state
+.agent_state/
+
+# Release export artifacts (attach to GitHub Releases instead of bloating git history)
+dist/
