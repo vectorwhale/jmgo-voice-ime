@@ -1,5 +1,7 @@
 # JMGO Voice Клавиатура (`jmgo-voice-ime`)
 
+**[Русский](README.md) | [English](README.en.md)**
+
 Офлайн-клавиатура для Android (RU/EN) с локальным голосовым вводом на базе **[Telegram TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)** (`dkaraush/tinyasr`). Работает полностью без интернета, Google Play Services и облачных API.
 
 > **Важно (совместимость):** проект разрабатывался и **проверялся ТОЛЬКО на проекторе JMGO N1S 4K** (китайская прошивка Bonfire OS 1.1.31.23 без GMS, архитектура `armeabi-v7a`). На других проекторах, ТВ-приставках, прошивках и архитектурах (`arm64-v8a` и др.) работа **не проверялась**.
