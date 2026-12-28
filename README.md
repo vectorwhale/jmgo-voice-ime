@@ -15,16 +15,54 @@
 - **Интеграция с кнопкой голоса JMGO:** обработка системного события `com.jmgo.action.AI_VOICE` / `KEYCODE_JMGO_AI_VOICE = 609` и оверлей для глобального голосового поиска (`SYSTEM_ALERT_WINDOW`).
 - **Минимум зависимостей:** чистый Android SDK + Kotlin stdlib + нативная библиотека `libtinyasr_jni.so` (`armeabi-v7a`). Без AndroidX, Flutter, React Native и тяжёлых фреймворков.
 
-## Установка на JMGO N1S 4K (через ADB)
+## Установка и настройка на JMGO N1S 4K (через ADB)
 
-1. Подключитесь к проектору по ADB и установите APK (из [Releases](../../releases) или папки `dist/`):
-   ```bash
-   adb install -r jmgo-voice-ime-v1.0.0-armeabi-v7a.apk
-   ```
-2. Запустите приложение **JMGO Voice KB** на проекторе и выполните 3 шага на экране настройки:
-   1. **Разрешить микрофон** (`RECORD_AUDIO`)
-   2. **Включить клавиатуру** в настройках методов ввода
-   3. **Выбрать по умолчанию** (`JMGO Voice Клавиатура (RU/EN)`)
+### Вариант 1: полностью через ADB (как у нас)
+
+```bash
+# 1. Подключиться к проектору по ADB (замените IP на адрес вашего проектора)
+adb connect <PROJECTOR_IP>:5555
+
+# 2. Установить APK (из Releases или папки dist/)
+adb install -r jmgo-voice-ime-v1.0.0-armeabi-v7a.apk
+
+# 3. Выдать право на микрофон
+adb shell pm grant com.jmgo.voiceime android.permission.RECORD_AUDIO
+
+# 4. Разрешить оверлей поверх других окон (для глобального голосового поиска)
+adb shell appops set com.jmgo.voiceime SYSTEM_ALERT_WINDOW allow
+
+# 5. Включить клавиатуру и сделать её клавиатурой по умолчанию
+adb shell ime enable com.jmgo.voiceime/.JmgoImeService
+adb shell ime set com.jmgo.voiceime/.JmgoImeService
+```
+
+Проверка, что всё применилось:
+
+```bash
+adb shell settings get secure default_input_method
+# должно вывести: com.jmgo.voiceime/.JmgoImeService
+
+adb shell appops get com.jmgo.voiceime SYSTEM_ALERT_WINDOW
+# должно быть: allow
+```
+
+### Вариант 2: через экран настройки на проекторе
+
+После `adb install -r ...` запустите приложение **JMGO Voice KB** и выполните 3 шага:
+1. **Разрешить микрофон** (`RECORD_AUDIO`)
+2. **Включить клавиатуру** в настройках методов ввода
+3. **Выбрать по умолчанию** (`JMGO Voice Клавиатура (RU/EN)`)
+
+> **Браузер для глобального голосового поиска:** по умолчанию результат поиска открывается в Google через BrowseHere (`com.tcl.browser`). Если у вас установлен другой браузер, проверьте его package name командой:
+> ```bash
+> adb shell pm list packages | grep -i browser
+> ```
+> При необходимости замените константу `PKG_BROWSE_HERE` в двух файлах и пересоберите APK:
+> - `app/src/main/java/com/jmgo/voiceime/JmgoImeService.kt` (`PKG_BROWSE_HERE`)
+> - `app/src/main/java/com/jmgo/voiceime/GlobalVoiceActivity.kt` (`PKG_BROWSE_HERE`)
+>
+> Если `com.tcl.browser` не установлен, приложение автоматически попробует открыть URL через обычный системный `Intent.ACTION_VIEW`.
 
 ## Сборка из исходников
 
